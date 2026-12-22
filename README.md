@@ -29,6 +29,18 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - watchOS 27
 - visionOS 27
 
+## Interface
+
+### Apple_Codesign
+
+- `Apple.Codesign` (struct)
+- `Apple.Codesign.Failure` (struct)
+- `Apple.Codesign.Identity` (struct)
+- `Apple.Codesign.Interface` (protocol)
+- `Apple.Codesign.Options` (struct)
+- `Apple.Codesign.Said` (struct)
+- `Apple.Codesign.Signature` (struct)
+
 ## Operations
 
 ### `Apple.Codesign`
@@ -38,11 +50,3 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `read(_:)`
 - `verify(_:)`
 - `assess(_:)`
-
-## Laws
-
-- `identities()` lists what `security find-identity -v -p codesigning` lists. Each identity's team is the ten characters in parentheses at the end of its name. Its expiry is the `notAfter` of the certificate whose SHA-1 hash is the identity's, as `security find-certificate -Z -a -c` gives it; it is nil when no such certificate can be read.
-- `sign(_:as:options:)` runs `codesign --force --sign` with the identity's name. `Apple.Codesign.Options` adds the hardened runtime and a secure timestamp by default, an entitlements file when it names one, and keeps the entitlements, requirements and flags already in a bundle when `preserves` is true.
-- `read(_:)` is nil for a path that `codesign -d` cannot read. Otherwise its authority is the first `Authority` line, its team the `TeamIdentifier` (nil when not set), `runtime` whether the code directory's flags hold `runtime`, `timestamped` whether a `Timestamp` line is there, and its entitlements the keys whose value is not `false`, sorted.
-- A failed `sign`, `verify` or `assess` throws `Apple.Codesign.Failure` with the last lines the tool wrote.
-- `Release.App.Signing.codesign(_:)` offers only the Developer ID Application identities of the team asked for. It signs with the hardened runtime and a timestamp, and keeps a bundle's metadata when release keeps the bundle. Its assessment verifies the signature and then asks Gatekeeper.
