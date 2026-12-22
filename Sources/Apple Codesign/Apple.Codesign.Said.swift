@@ -42,3 +42,5 @@ extension Apple.Codesign.Said {
         throw .init(said.isEmpty ? refusal : "\(refusal):\n\(said)")
     }
 }
+
+extension Apple.Codesign.Said: Swift.Hashable {}

@@ -29,3 +29,5 @@ extension Apple.Codesign.Options {
         return arguments
     }
 }
+
+extension Apple.Codesign.Options: Swift.Hashable {}

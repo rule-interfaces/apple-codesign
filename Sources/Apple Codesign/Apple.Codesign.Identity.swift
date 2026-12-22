@@ -51,3 +51,5 @@ extension Apple.Codesign.Identity {
         }
     }
 }
+
+extension Apple.Codesign.Identity: Swift.Hashable {}

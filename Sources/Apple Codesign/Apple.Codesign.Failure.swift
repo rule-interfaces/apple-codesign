@@ -7,3 +7,5 @@ extension Apple.Codesign {
         }
     }
 }
+
+extension Apple.Codesign.Failure: Swift.Hashable {}

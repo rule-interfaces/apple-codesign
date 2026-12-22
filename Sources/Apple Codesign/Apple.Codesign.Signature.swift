@@ -50,3 +50,5 @@ extension Apple.Codesign.Signature {
         }
     }
 }
+
+extension Apple.Codesign.Signature: Swift.Hashable {}

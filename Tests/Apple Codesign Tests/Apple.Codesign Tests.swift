@@ -195,4 +195,48 @@ struct `Apple.Codesign Tests` {
     func `a hash that no certificate has has no expiry`() {
         #expect(Apple.Codesign.Identity.expiry(of: "0123456789ABCDEF0123456789ABCDEF01234567", in: Self.certificates) == nil)
     }
+
+    @Test
+    func `each listed identity is answered with the expiry of its certificate`() {
+        let found = """
+              1) B52CB02FD567E0359FE8FA4D4C41037970FE01B0 "Developer ID Application: Example Person (TEAM000000)"
+            """
+        let codesign = Apple.Codesign.process(
+            Self.running(
+                [
+                    "security find-identity": .init(status: .exited(code: 0), stdout: Swift.Array(found.utf8), stderr: []),
+                    "security find-certificate": .init(status: .exited(code: 0), stdout: Swift.Array(Self.certificates.utf8), stderr: []),
+                ],
+                calls: Calls()
+            )
+        )
+        #expect(
+            codesign.identities() == [
+                Apple.Codesign.Identity(
+                    name: "Developer ID Application: Example Person (TEAM000000)",
+                    team: "TEAM000000",
+                    expiry: Time.Instant(secondsSinceUnixEpoch: 2_187_800_346)
+                )
+            ]
+        )
+    }
+
+    @Test
+    func `a refused verification without any output throws the refusal alone`() {
+        let silent = Process.Output(status: .exited(code: 1), stdout: nil, stderr: nil)
+        let codesign = Apple.Codesign.process(Self.running(["codesign --verify": silent], calls: Calls()))
+        #expect(throws: Apple.Codesign.Failure("the signature of /tmp/Example.app does not verify")) {
+            try codesign.verify("/tmp/Example.app")
+        }
+    }
+
+    @Test
+    func `details without a code directory and entitlements that are no dictionary give neither`() {
+        let signature = Apple.Codesign.Signature(
+            details: "TeamIdentifier=TEAM000000",
+            entitlements: Swift.Array("<plist version=\"1.0\"><array/></plist>".utf8)
+        )
+        #expect(signature.runtime == false)
+        #expect(signature.entitlements.isEmpty)
+    }
 }

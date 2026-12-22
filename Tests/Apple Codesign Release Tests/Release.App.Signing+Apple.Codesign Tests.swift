@@ -37,5 +37,55 @@
                 try Self.signing(assessed: false).assess("/tmp/Example.app")
             }
         }
+
+        @Test
+        func `signing a bundle keeps what it carries and a refusal is a release failure`() {
+            let signing = Release.App.Signing.codesign(
+                Apple.Codesign(
+                    identities: { _ in [] },
+                    sign: { input throws(Apple.Codesign.Failure) in
+                        throw .init("signed as \(input.identity), preserving \(input.options.preserves)")
+                    },
+                    read: { _ in nil },
+                    verify: { _ throws(Apple.Codesign.Failure) in },
+                    assess: { _ throws(Apple.Codesign.Failure) in }
+                )
+            )
+            let identity = Release.App.Signing.Identity(name: "Example", team: "TEAM000000", expiry: nil)
+            #expect(throws: Release.App.Failure("signed as Example, preserving true")) {
+                try signing.sign("/tmp/Example.app", as: identity, keeping: .bundle)
+            }
+        }
+
+        @Test
+        func `a signature is read as the release's signature`() {
+            let signing = Release.App.Signing.codesign(
+                Apple.Codesign(
+                    identities: { _ in [] },
+                    sign: { _ throws(Apple.Codesign.Failure) in },
+                    read: { _ in
+                        Apple.Codesign.Signature(
+                            authority: "Developer ID Application: Example Person (TEAM000000)",
+                            team: "TEAM000000",
+                            runtime: true,
+                            timestamped: false,
+                            entitlements: ["com.apple.security.app-sandbox"]
+                        )
+                    },
+                    verify: { _ throws(Apple.Codesign.Failure) in },
+                    assess: { _ throws(Apple.Codesign.Failure) in }
+                )
+            )
+            #expect(
+                signing.read("/tmp/Example.app")
+                    == Release.App.Signing.Signature(
+                        authority: "Developer ID Application: Example Person (TEAM000000)",
+                        team: "TEAM000000",
+                        runtime: true,
+                        timestamped: false,
+                        entitlements: ["com.apple.security.app-sandbox"]
+                    )
+            )
+        }
     }
 #endif
