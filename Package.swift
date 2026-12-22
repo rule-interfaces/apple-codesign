@@ -65,7 +65,6 @@ let package = Package(
                 .target(name: "Apple Codesign"),
                 .product(name: "Process", package: "process"),
                 .product(name: "Process Interface", package: "process"),
-                .product(name: "Path", package: "path"),
                 .product(name: "Time", package: "time"),
             ]
         ),

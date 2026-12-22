@@ -17,7 +17,7 @@
                         throw .init(error.description)
                     }
                 },
-                inspect: { input in
+                read: { input in
                     codesign.read(input.path).map {
                         Release.App.Signing.Signature(
                             authority: $0.authority,
