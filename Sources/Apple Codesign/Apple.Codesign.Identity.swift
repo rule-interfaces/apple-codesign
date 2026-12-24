@@ -1,7 +1,7 @@
 import IETF_RFC_5280
 import IETF_RFC_7468
-import ISO_8601
-import ISO_8825
+import ISO_8601_1
+import ISO_8825_1
 public import Time
 
 extension Apple.Codesign {
@@ -42,8 +42,8 @@ extension Apple.Codesign.Identity {
     }
 
     static func instant(_ time: IETF.RFC.`5280`.Time) -> Time.Instant? {
-        do throws(ISO.`8601`.CalendarDate.Error) {
-            let days = try ISO.`8601`.CalendarDate(year: time.year, month: time.month, day: time.day).daysSinceUnixEpoch
+        do throws(ISO.`8601`.`1`.CalendarDate.Error) {
+            let days = try ISO.`8601`.`1`.CalendarDate(year: time.year, month: time.month, day: time.day).daysSinceUnixEpoch
             let seconds = Swift.Int64(days) * 86_400 + Swift.Int64(time.hours * 3_600 + time.minutes * 60 + time.seconds)
             return Time.Instant(secondsSinceUnixEpoch: seconds)
         } catch {
