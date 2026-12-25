@@ -1,6 +1,8 @@
 import Plist
+import Product_Macro
 
 extension Apple.Codesign {
+    @Memberwise
     public struct Signature: Sendable, Equatable {
         public let authority: Swift.String?
 
@@ -11,14 +13,6 @@ extension Apple.Codesign {
         public let timestamped: Swift.Bool
 
         public let entitlements: [Swift.String]
-
-        public init(authority: Swift.String?, team: Swift.String?, runtime: Swift.Bool, timestamped: Swift.Bool, entitlements: [Swift.String]) {
-            self.authority = authority
-            self.team = team
-            self.runtime = runtime
-            self.timestamped = timestamped
-            self.entitlements = entitlements
-        }
     }
 }
 

@@ -34,11 +34,13 @@ let package = Package(
             branch: "main",
             traits: [.trait(name: "App", condition: .when(traits: ["Release"]))]
         ),
+        .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
     ],
     targets: [
         .target(
             name: "Apple Codesign",
             dependencies: [
+                .product(name: "Product Macro", package: "product"),
                 .product(name: "Apple", package: "apple"),
                 .product(name: "Interface", package: "interface"),
                 .product(name: "Process", package: "process"),
