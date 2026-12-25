@@ -19,7 +19,7 @@ let package = Package(
         .trait(name: "Release", description: "Apple Codesign Release: the signing contract of release's app release, answered by the signing tools")
     ],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/apple", branch: "main"),
+        .package(url: "https://github.com/rule-codes/apple-publications", branch: "main"),
         .package(url: "https://github.com/rule-codes/interface", branch: "main"),
         .package(url: "https://github.com/rule-codes/process", branch: "main", traits: ["Interface"]),
         .package(url: "https://github.com/rule-codes/path", branch: "main"),
@@ -41,7 +41,7 @@ let package = Package(
             name: "Apple Codesign",
             dependencies: [
                 .product(name: "Product Macro", package: "product"),
-                .product(name: "Apple", package: "apple"),
+                .product(name: "Apple", package: "apple-publications"),
                 .product(name: "Interface", package: "interface"),
                 .product(name: "Process", package: "process"),
                 .product(name: "Process Interface", package: "process"),
