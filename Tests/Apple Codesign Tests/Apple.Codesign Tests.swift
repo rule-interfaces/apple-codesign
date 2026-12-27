@@ -1,4 +1,5 @@
 import Apple_Codesign
+import Path
 import Process
 import Process_Interface
 import Testing
@@ -6,6 +7,8 @@ import Time
 
 @Suite
 struct `Apple.Codesign Tests` {
+    static let app: Path::Path = "/tmp/Example.app"
+
     static let listed = """
           1) 0123456789ABCDEF0123456789ABCDEF01234567 "Developer ID Application: Example Person (TEAM000000)"
           2) 89ABCDEF0123456789ABCDEF0123456789ABCDEF "Apple Development: Example Person (OTHER00000)"
@@ -81,7 +84,7 @@ struct `Apple.Codesign Tests` {
         try codesign.sign("/tmp/Example.app", as: "Developer ID Application: Example Person (TEAM000000)", options: .init(preserves: true))
         #expect(
             calls.lines == [
-                "codesign --force --sign Developer ID Application: Example Person (TEAM000000) --options runtime --timestamp --preserve-metadata=entitlements,requirements,flags /tmp/Example.app"
+                "codesign --force --sign Developer ID Application: Example Person (TEAM000000) --options runtime --timestamp --preserve-metadata=entitlements,requirements,flags \(Self.app.string)"
             ]
         )
     }
@@ -90,7 +93,7 @@ struct `Apple.Codesign Tests` {
     func `a refused assessment throws what spctl said`() {
         let refused = Process.Output(status: .exited(code: 3), stdout: [], stderr: Swift.Array("/tmp/Example.app: rejected".utf8))
         let codesign = Apple.Codesign.process(Self.running(["spctl": refused], calls: Calls()))
-        #expect(throws: Apple.Codesign.Failure("Gatekeeper refuses /tmp/Example.app:\n/tmp/Example.app: rejected")) {
+        #expect(throws: Apple.Codesign.Failure("Gatekeeper refuses \(Self.app.string):\n/tmp/Example.app: rejected")) {
             try codesign.assess("/tmp/Example.app")
         }
     }
@@ -225,7 +228,7 @@ struct `Apple.Codesign Tests` {
     func `a refused verification without any output throws the refusal alone`() {
         let silent = Process.Output(status: .exited(code: 1), stdout: nil, stderr: nil)
         let codesign = Apple.Codesign.process(Self.running(["codesign --verify": silent], calls: Calls()))
-        #expect(throws: Apple.Codesign.Failure("the signature of /tmp/Example.app does not verify")) {
+        #expect(throws: Apple.Codesign.Failure("the signature of \(Self.app.string) does not verify")) {
             try codesign.verify("/tmp/Example.app")
         }
     }
