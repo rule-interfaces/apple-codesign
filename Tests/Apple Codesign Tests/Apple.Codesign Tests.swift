@@ -1,4 +1,5 @@
 import Apple_Codesign
+import Apple_Codesign_Test_Support
 import Path
 import Process
 import Process_Interface
@@ -87,6 +88,17 @@ struct `Apple.Codesign Tests` {
                 "codesign --force --sign Developer ID Application: Example Person (TEAM000000) --options runtime --timestamp --preserve-metadata=entitlements,requirements,flags \(Self.app.string)"
             ]
         )
+    }
+
+    @Test
+    func `what was signed verifies and has a signature, and a refused verification does not`() throws {
+        let done = Process.Output(status: .exited(code: 0), stdout: [], stderr: [])
+        let said = Process.Output(status: .exited(code: 0), stdout: [], stderr: Swift.Array(Self.details.utf8))
+        let signed = ["codesign --force": done, "codesign --verify": done, "codesign -d --verbose=4": said]
+        let codesign = Apple.Codesign.process(Self.running(signed, calls: Calls()))
+        #expect(try Apple.Codesign.Laws.signs(Self.app, as: "identity", with: codesign, options: .init(preserves: true)))
+        let unverified = Apple.Codesign.process(Self.running(["codesign --force": done], calls: Calls()))
+        #expect(try !Apple.Codesign.Laws.signs(Self.app, as: "identity", with: unverified, options: .init(preserves: true)))
     }
 
     @Test

@@ -14,6 +14,7 @@ let package = Package(
     products: [
         .library(name: "Apple Codesign", targets: ["Apple Codesign"]),
         .library(name: "Apple Codesign Release", targets: ["Apple Codesign Release"]),
+        .library(name: "Apple Codesign Test Support", targets: ["Apple Codesign Test Support"]),
     ],
     traits: [
         .trait(name: "Release", description: "Apple Codesign Release: the signing contract of release's app release, answered by the signing tools")
@@ -61,10 +62,17 @@ let package = Package(
                 .product(name: "Release App", package: "release", condition: .when(traits: ["Release"])),
             ]
         ),
+        .target(
+            name: "Apple Codesign Test Support",
+            dependencies: [
+                .target(name: "Apple Codesign")
+            ]
+        ),
         .testTarget(
             name: "Apple Codesign Tests",
             dependencies: [
                 .target(name: "Apple Codesign"),
+                .target(name: "Apple Codesign Test Support"),
                 .product(name: "Path", package: "path"),
                 .product(name: "Process", package: "process"),
                 .product(name: "Process Interface", package: "process"),
